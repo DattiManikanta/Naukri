@@ -1,0 +1,15 @@
+{
+  "interval_minutes": 180,
+  "active_hours_only": false,
+  "active_hours_start": 9,
+  "active_hours_end": 21,
+  "headless": false,
+  "max_jobs_per_run": 5,
+  "job_search_keywords": [
+    "Java Full Stack Developer",
+    "Java Developer",
+    "Spring Boot Developer"
+  ],
+  "experience_years": 4,
+  "auto_apply_on_schedule": true
+}

@@ -1,0 +1,21 @@
+# Sensitive login profile, sessions & cookies (NEVER COMMIT)
+chrome_profile/
+*.lock
+DevToolsActivePort
+
+# Logs
+*.log
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# System and temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
