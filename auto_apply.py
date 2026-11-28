@@ -16,6 +16,12 @@ CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
 LOG_FILE = os.path.join(BASE_DIR, "updater.log")
 APPLIED_CSV = os.path.join(BASE_DIR, "applied_jobs.csv")
 PROFILE_DIR = os.path.join(BASE_DIR, "chrome_profile")
+RESUMES_DIR = os.path.join(BASE_DIR, "resumes")
+
+ROLE_RESUMES = {
+    "fullstack": os.path.join(RESUMES_DIR, "Manikanta_Datti_Java_FullStack_Resume.pdf"),
+    "backend": os.path.join(RESUMES_DIR, "Manikanta_Datti_Java_Backend_Resume.pdf")
+}
 
 def log(message):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -41,7 +47,8 @@ def load_config():
             "Spring Boot Developer"
         ],
         "experience_years": 4,
-        "auto_apply_on_schedule": False
+        "auto_apply_on_schedule": False,
+        "role_based_resume_swap": True
     }
     if os.path.exists(CONFIG_FILE):
         try:
@@ -137,7 +144,75 @@ def collect_job_urls(driver, config, already_applied):
 
     return target_urls
 
-def apply_to_job(driver, job_url, fallback_title):
+def choose_resume_for_role(job_title):
+    """Select the best matching resume key ('fullstack' or 'backend') for a job title."""
+    t = (job_title or "").lower()
+    fullstack_hints = ("full stack", "fullstack", "full-stack", "angular", "react", "frontend", "front-end", "ui ")
+    if any(h in t for h in fullstack_hints):
+        return "fullstack", ROLE_RESUMES["fullstack"]
+    return "backend", ROLE_RESUMES["backend"]
+
+def detect_current_resume_type(driver):
+    """Inspect Naukri profile to see which role resume is currently uploaded."""
+    try:
+        driver.get("https://www.naukri.com/mnjuser/profile")
+        time.sleep(4)
+        attach_divs = driver.find_elements(By.XPATH, "//div[contains(@class,'attachCV') or contains(@id,'attachCV')]")
+        text = " ".join(d.text for d in attach_divs)
+        if "Java_FullStack_Resume" in text:
+            log("Active Naukri resume detected: Full Stack Resume")
+            return "fullstack"
+        if "Java_Backend_Resume" in text:
+            log("Active Naukri resume detected: Backend Resume")
+            return "backend"
+        log("Active Naukri resume is not a role-matched PDF yet; will swap on first apply.")
+    except Exception as e:
+        log(f"Could not detect active resume type: {e}")
+    return None
+
+def upload_resume_on_naukri(driver, resume_path):
+    """Upload the specified PDF file to Naukri profile via #attachCV."""
+    if not os.path.exists(resume_path):
+        log(f"WARNING: Resume file not found at {resume_path}")
+        return False
+    try:
+        filename = os.path.basename(resume_path)
+        log(f"Uploading role-matched resume: {filename}...")
+        driver.get("https://www.naukri.com/mnjuser/profile")
+        wait = WebDriverWait(driver, 20)
+        file_input = wait.until(EC.presence_of_element_located((By.ID, "attachCV")))
+        file_input.send_keys(os.path.abspath(resume_path))
+        time.sleep(5)
+
+        attach_divs = driver.find_elements(By.XPATH, "//div[contains(@class,'attachCV') or contains(@id,'attachCV')]")
+        text = " ".join(d.text for d in attach_divs)
+        if filename in text:
+            log(f"[+] Successfully switched Naukri resume to: {filename}")
+            return True
+        log(f"Resume upload submitted ({filename}); continuing.")
+        return True
+    except Exception as e:
+        log(f"ERROR uploading resume {resume_path}: {e}")
+        return False
+
+def find_apply_button(driver):
+    """Locate the visible Apply button on a Naukri job page."""
+    apply_selectors = [
+        "//button[@id='apply-button']",
+        "//button[contains(@class,'apply-button')]",
+        "//button[contains(@class,'applyBtn')]",
+        "//button[normalize-space()='Apply']"
+    ]
+    for sel in apply_selectors:
+        try:
+            for el in driver.find_elements(By.XPATH, sel):
+                if el.is_displayed():
+                    return el
+        except Exception:
+            continue
+    return None
+
+def apply_to_job(driver, job_url, fallback_title, state=None, enable_swap=True):
     try:
         driver.get(job_url)
         time.sleep(4)
@@ -160,25 +235,7 @@ def apply_to_job(driver, job_url, fallback_title):
             pass
 
         # Look for Apply button
-        apply_btn = None
-        apply_selectors = [
-            "//button[@id='apply-button']",
-            "//button[contains(@class,'apply-button')]",
-            "//button[contains(@class,'applyBtn')]",
-            "//button[normalize-space()='Apply']"
-        ]
-
-        for sel in apply_selectors:
-            try:
-                elems = driver.find_elements(By.XPATH, sel)
-                for el in elems:
-                    if el.is_displayed():
-                        apply_btn = el
-                        break
-                if apply_btn:
-                    break
-            except Exception:
-                continue
+        apply_btn = find_apply_button(driver)
 
         if not apply_btn:
             # Check if already applied
@@ -203,8 +260,24 @@ def apply_to_job(driver, job_url, fallback_title):
             record_applied_job(job_title, company_name, job_url, "Already Applied")
             return "ALREADY_APPLIED"
 
+        # Swap resume if role requires a different PDF
+        used_resume = "Default"
+        if enable_swap and state is not None:
+            needed_type, needed_path = choose_resume_for_role(job_title)
+            used_resume = needed_type
+            if state.get("resume_type") != needed_type and os.path.exists(needed_path):
+                if upload_resume_on_naukri(driver, needed_path):
+                    state["resume_type"] = needed_type
+                # Return to job page and re-locate Apply button
+                driver.get(job_url)
+                time.sleep(4)
+                apply_btn = find_apply_button(driver)
+                if not apply_btn:
+                    log(f"Apply button disappeared after resume swap for '{job_title}'. Skipping.")
+                    return "NO_BUTTON"
+
         # Click the Apply button
-        log(f"Clicking Apply for: '{job_title}' at {company_name}...")
+        log(f"Clicking Apply for: '{job_title}' at {company_name} (Resume: {used_resume})...")
         driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", apply_btn)
         time.sleep(1)
         driver.execute_script("arguments[0].click();", apply_btn)
@@ -227,8 +300,8 @@ def apply_to_job(driver, job_url, fallback_title):
 
         # Verify application status
         time.sleep(2)
-        record_applied_job(job_title, company_name, job_url, "Applied Successfully")
-        log(f"[SUCCESS] Applied successfully to: '{job_title}' at {company_name}!")
+        record_applied_job(job_title, company_name, job_url, f"Applied Successfully ({used_resume})")
+        log(f"[SUCCESS] Applied successfully to: '{job_title}' at {company_name} (Resume: {used_resume})!")
         return "SUCCESS"
 
     except Exception as e:
@@ -268,6 +341,9 @@ def run_auto_apply():
         driver = webdriver.Chrome(options=options)
         driver.set_page_load_timeout(30)
 
+        enable_swap = config.get("role_based_resume_swap", True)
+        state = {"resume_type": detect_current_resume_type(driver) if enable_swap else None}
+
         # Collect jobs
         job_list = collect_job_urls(driver, config, already_applied)
         log(f"Collected total of {len(job_list)} job candidates to inspect.")
@@ -281,7 +357,7 @@ def run_auto_apply():
             if clean_url in already_applied:
                 continue
 
-            result = apply_to_job(driver, url, title)
+            result = apply_to_job(driver, url, title, state=state, enable_swap=enable_swap)
             already_applied.add(clean_url)
 
             if result == "SUCCESS":

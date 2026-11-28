@@ -11,5 +11,6 @@
     "Spring Boot Developer"
   ],
   "experience_years": 4,
-  "auto_apply_on_schedule": true
+  "auto_apply_on_schedule": true,
+  "role_based_resume_swap": true
 }
