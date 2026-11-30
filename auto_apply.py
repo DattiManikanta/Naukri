@@ -98,49 +98,65 @@ def collect_job_urls(driver, config, already_applied):
     # 1. First collect from Recommended Jobs (Naukri's algorithm matches user profile)
     try:
         log("Checking Naukri Recommended Jobs for suitable roles...")
-        driver.get("https://www.naukri.com/mnjuser/recommendedjobs")
-        time.sleep(5)
+        try:
+            driver.get("https://www.naukri.com/mnjuser/recommendedjobs")
+        except Exception as nav_err:
+            log(f"Recommended jobs load notice (continuing with rendered DOM): {nav_err}")
+        time.sleep(6)
 
         links = driver.find_elements(By.TAG_NAME, "a")
         for a in links:
-            href = a.get_attribute("href") or ""
-            if "job-listings" in href:
-                clean_url = href.split("?")[0]
-                if clean_url not in seen:
-                    title = a.text.strip() or "Recommended Job"
-                    target_urls.append((title, href))
-                    seen.add(clean_url)
+            try:
+                href = a.get_attribute("href") or ""
+                if "job-listings" in href:
+                    clean_url = href.split("?")[0]
+                    if clean_url not in seen:
+                        title = a.text.strip() or "Recommended Job"
+                        target_urls.append((title, href))
+                        seen.add(clean_url)
+            except Exception:
+                continue
         log(f"Found {len(target_urls)} fresh jobs from Recommended Jobs.")
     except Exception as e:
         log(f"Error collecting recommended jobs: {e}")
 
-    # 2. If needed, also collect from search keywords
+    # 2. Collect from search keywords across pages 1-2 (prioritizing recent jobs)
     keywords = config.get("job_search_keywords", ["Java Full Stack Developer"])
     exp = config.get("experience_years", 4)
 
     for kw in keywords:
-        if len(target_urls) >= config.get("max_jobs_per_run", 5) * 4:
+        if len(target_urls) >= config.get("max_jobs_per_run", 5) * 6:
             break
-        try:
-            slug = kw.lower().replace(" ", "-")
-            search_url = f"https://www.naukri.com/{slug}-jobs?k={kw.replace(' ', '%20')}&experience={exp}"
-            log(f"Searching: '{kw}' ({exp} yrs exp)...")
-            driver.get(search_url)
-            time.sleep(5)
+        slug = kw.lower().replace(" ", "-")
+        for page_no in (1, 2):
+            if len(target_urls) >= config.get("max_jobs_per_run", 5) * 6:
+                break
+            try:
+                page_suffix = f"-{page_no}" if page_no > 1 else ""
+                search_url = f"https://www.naukri.com/{slug}-jobs{page_suffix}?k={kw.replace(' ', '%20')}&experience={exp}&jobAge=7"
+                log(f"Searching: '{kw}' (page {page_no}, {exp} yrs exp)...")
+                try:
+                    driver.get(search_url)
+                except Exception:
+                    pass
+                time.sleep(5)
 
-            links = driver.find_elements(By.TAG_NAME, "a")
-            count_kw = 0
-            for a in links:
-                href = a.get_attribute("href") or ""
-                if "job-listings" in href and a.text.strip():
-                    clean_url = href.split("?")[0]
-                    if clean_url not in seen:
-                        target_urls.append((a.text.strip(), href))
-                        seen.add(clean_url)
-                        count_kw += 1
-            log(f"Found {count_kw} new jobs for '{kw}'.")
-        except Exception as e:
-            log(f"Error searching for '{kw}': {e}")
+                links = driver.find_elements(By.TAG_NAME, "a")
+                count_kw = 0
+                for a in links:
+                    try:
+                        href = a.get_attribute("href") or ""
+                        if "job-listings" in href and a.text.strip():
+                            clean_url = href.split("?")[0]
+                            if clean_url not in seen:
+                                target_urls.append((a.text.strip(), href))
+                                seen.add(clean_url)
+                                count_kw += 1
+                    except Exception:
+                        continue
+                log(f"Found {count_kw} new jobs for '{kw}' (page {page_no}).")
+            except Exception as e:
+                log(f"Error searching for '{kw}' page {page_no}: {e}")
 
     return target_urls
 
@@ -196,9 +212,10 @@ def upload_resume_on_naukri(driver, resume_path):
         return False
 
 def find_apply_button(driver):
-    """Locate the visible Apply button on a Naukri job page."""
+    """Locate the visible Apply or Company Site button on a Naukri job page."""
     apply_selectors = [
         "//button[@id='apply-button']",
+        "//button[@id='company-site-button']",
         "//button[contains(@class,'apply-button')]",
         "//button[contains(@class,'applyBtn')]",
         "//button[normalize-space()='Apply']"
@@ -212,7 +229,176 @@ def find_apply_button(driver):
             continue
     return None
 
-def apply_to_job(driver, job_url, fallback_title, state=None, enable_swap=True):
+def pick_answer_for_question(question_text, answers):
+    """Map a Naukri screening question to the candidate's real answer."""
+    q = (question_text or "").lower()
+    if "expected" in q and any(w in q for w in ("ctc", "salary", "package", "compensation")):
+        if "inr" in q or "rupee" in q or "annum" in q and "lpa" not in q and "lac" not in q and "lakh" not in q:
+            return str(int(float(answers.get("expected_ctc_lpa", "12")) * 100000))
+        return answers.get("expected_ctc_lpa", "12")
+    if "current" in q and any(w in q for w in ("ctc", "salary", "package", "compensation")):
+        if "inr" in q or "rupee" in q or "annum" in q and "lpa" not in q and "lac" not in q and "lakh" not in q:
+            return str(int(float(answers.get("current_ctc_lpa", "7")) * 100000))
+        return answers.get("current_ctc_lpa", "7")
+    if "notice" in q or "how soon" in q or "joining" in q:
+        return answers.get("notice_period_days", "30")
+    if any(w in q for w in ("experience", "years", "yrs", "how many")):
+        return answers.get("relevant_experience_years", "4")
+    if any(w in q for w in ("location", "city", "residing", "based")):
+        return answers.get("current_location", "Visakhapatnam")
+    if "email" in q:
+        return answers.get("email", "dattimanikanta22@gmail.com")
+    if any(w in q for w in ("phone", "mobile", "contact number")):
+        return answers.get("phone", "8555924573")
+    if "name" in q:
+        return answers.get("full_name", "Datti Manikanta")
+    return "Yes"
+
+def pick_radio_option(radios, question_text, answers):
+    """Select the best matching radio option for a screening question."""
+    q = (question_text or "").lower()
+    options = []
+    for r in radios:
+        if not r.is_displayed() and not r.get_attribute("id"):
+            continue
+        label = (r.get_attribute("id") or r.get_attribute("value") or "").strip()
+        if not label:
+            try:
+                label = r.find_element(By.XPATH, "./following-sibling::label | ./..").text.strip()
+            except Exception:
+                pass
+        options.append((r, label))
+
+    if not options:
+        return None
+
+    # Negative screening questions (e.g. backlog / bond / restriction) -> prefer No
+    if any(neg in q for neg in ("backlog", "gap", "criminal", "terminated")):
+        for r, lbl in options:
+            if "no" == lbl.lower():
+                return r, lbl
+
+    # Notice period options
+    if "notice" in q or "join" in q:
+        for pref in ("30", "1 month", "15", "immediate", "serving"):
+            for r, lbl in options:
+                if pref in lbl.lower():
+                    return r, lbl
+
+    # Experience options
+    if "experience" in q or "years" in q:
+        for pref in ("4", "3", "3-5", "2-5", "4+"):
+            for r, lbl in options:
+                if pref in lbl.lower():
+                    return r, lbl
+
+    # Yes/No or general positive confirmation -> prefer Yes
+    for r, lbl in options:
+        if "yes" in lbl.lower():
+            return r, lbl
+
+    return options[0]
+
+def handle_screening_chatbot(driver, config):
+    """Answer multi-step Naukri screening chatbot questions and submit."""
+    answers = config.get("candidate_answers", {})
+
+    # Check if there's an immediate skip/confirm button first
+    for sel in [
+        "//button[contains(text(),'Apply without chat') or contains(text(),'Skip and apply')]",
+        "//button[contains(text(),'Confirm')]"
+    ]:
+        try:
+            for btn in driver.find_elements(By.XPATH, sel):
+                if btn.is_displayed():
+                    driver.execute_script("arguments[0].click();", btn)
+                    time.sleep(2)
+                    return True
+        except Exception:
+            pass
+
+    for step in range(1, 11):
+        drawers = driver.find_elements(
+            By.XPATH,
+            "//div[contains(@class,'chatbot_Drawer') or contains(@class,'chatbot_MessageContainer') or (contains(@class,'drawer') and .//input[contains(@class,'ssrc__radio')]) or .//div[contains(@id,'InputBox')]]"
+        )
+        active_drawer = next((d for d in drawers if d.is_displayed()), None)
+        if not active_drawer:
+            break
+
+        drawer_text = active_drawer.text.strip()
+        low_text = drawer_text.lower()
+        if "successfully applied" in low_text or "thank you for applying" in low_text:
+            log("Chatbot confirmed application submitted.")
+            return True
+
+        # Extract latest question text
+        lines = [ln.strip() for ln in drawer_text.split("\n") if ln.strip() and ln.strip().lower() not in ("save", "submit", "send", "yes", "no")]
+        question_text = lines[-1] if lines else drawer_text
+        log(f"Chatbot Q{step}: '{question_text[:100]}'")
+
+        # 1. Try radio options (ssrc__radio)
+        radios = active_drawer.find_elements(By.XPATH, ".//input[@type='radio']")
+        if radios:
+            chosen = pick_radio_option(radios, question_text, answers)
+            if chosen:
+                radio_el, lbl = chosen
+                driver.execute_script("arguments[0].click();", radio_el)
+                log(f"  -> Selected radio: '{lbl}'")
+                time.sleep(0.8)
+        else:
+            # 2. Try contenteditable div.textArea or text input
+            ans = pick_answer_for_question(question_text, answers)
+            text_boxes = active_drawer.find_elements(
+                By.XPATH,
+                ".//div[@contenteditable='true' and contains(@class,'textArea')] | .//div[contains(@id,'InputBox')] | .//input[@type='text' or @type='number'] | .//textarea"
+            )
+            filled = False
+            for tb in text_boxes:
+                if tb.is_displayed():
+                    tb.click()
+                    time.sleep(0.3)
+                    if tb.tag_name.lower() == "div":
+                        driver.execute_script("arguments[0].innerText = arguments[1]; arguments[0].dispatchEvent(new Event('input', {bubbles:true}));", tb, ans)
+                    else:
+                        tb.clear()
+                        tb.send_keys(ans)
+                    log(f"  -> Typed answer: '{ans}'")
+                    filled = True
+                    time.sleep(0.8)
+                    break
+            if not filled:
+                # 3. Try checkbox
+                cbs = active_drawer.find_elements(By.XPATH, ".//input[@type='checkbox']")
+                if cbs:
+                    driver.execute_script("arguments[0].click();", cbs[0])
+                    time.sleep(0.5)
+
+        # Click Save / Submit / Send inside drawer
+        clicked_save = False
+        for save_sel in [
+            ".//div[contains(@class,'sendMsg')]",
+            ".//button[contains(.,'Save') or contains(.,'Submit') or contains(.,'Send') or contains(.,'Next')]",
+            "//button[contains(@class,'sendMsg') or normalize-space()='Save' or normalize-space()='Submit']"
+        ]:
+            try:
+                for btn in active_drawer.find_elements(By.XPATH, save_sel):
+                    if btn.is_displayed():
+                        driver.execute_script("arguments[0].click();", btn)
+                        clicked_save = True
+                        break
+                if clicked_save:
+                    break
+            except Exception:
+                continue
+
+        if not clicked_save:
+            break
+        time.sleep(2.5)
+
+    return True
+
+def apply_to_job(driver, job_url, fallback_title, state=None, enable_swap=True, config=None):
     try:
         driver.get(job_url)
         time.sleep(4)
@@ -283,20 +469,8 @@ def apply_to_job(driver, job_url, fallback_title, state=None, enable_swap=True):
         driver.execute_script("arguments[0].click();", apply_btn)
         time.sleep(3)
 
-        # Handle any immediate screening dialog or confirmation
-        try:
-            # Check for chatbot / questionnaire / confirmation popup
-            confirm_btns = driver.find_elements(
-                By.XPATH,
-                "//button[contains(text(),'Apply without chat') or contains(text(),'Submit') or contains(text(),'Confirm') or contains(text(),'Skip and apply')]"
-            )
-            for c_btn in confirm_btns:
-                if c_btn.is_displayed():
-                    driver.execute_script("arguments[0].click();", c_btn)
-                    time.sleep(2)
-                    break
-        except Exception:
-            pass
+        # Handle multi-step screening chatbot / questionnaire if present
+        handle_screening_chatbot(driver, config or {})
 
         # Verify application status
         time.sleep(2)
@@ -357,7 +531,7 @@ def run_auto_apply():
             if clean_url in already_applied:
                 continue
 
-            result = apply_to_job(driver, url, title, state=state, enable_swap=enable_swap)
+            result = apply_to_job(driver, url, title, state=state, enable_swap=enable_swap, config=config)
             already_applied.add(clean_url)
 
             if result == "SUCCESS":

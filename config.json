@@ -1,10 +1,10 @@
 {
-  "interval_minutes": 180,
+  "interval_minutes": 120,
   "active_hours_only": false,
   "active_hours_start": 9,
   "active_hours_end": 21,
   "headless": false,
-  "max_jobs_per_run": 5,
+  "max_jobs_per_run": 15,
   "job_search_keywords": [
     "Java Full Stack Developer",
     "Java Developer",
@@ -12,5 +12,18 @@
   ],
   "experience_years": 4,
   "auto_apply_on_schedule": true,
-  "role_based_resume_swap": true
+  "role_based_resume_swap": true,
+  "candidate_answers": {
+    "total_experience_years": "4",
+    "relevant_experience_years": "4",
+    "current_ctc_lpa": "7",
+    "expected_ctc_lpa": "12",
+    "notice_period_days": "30",
+    "current_location": "Visakhapatnam",
+    "willing_to_relocate": "Yes",
+    "available_for_interview": "Yes",
+    "phone": "8555924573",
+    "email": "dattimanikanta22@gmail.com",
+    "full_name": "Datti Manikanta"
+  }
 }
