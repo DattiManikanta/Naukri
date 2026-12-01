@@ -8,6 +8,8 @@ from datetime import datetime
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
@@ -317,10 +319,11 @@ def handle_screening_chatbot(driver, config):
         except Exception:
             pass
 
+    prev_question = None
     for step in range(1, 11):
         drawers = driver.find_elements(
             By.XPATH,
-            "//div[contains(@class,'chatbot_Drawer') or contains(@class,'chatbot_MessageContainer') or (contains(@class,'drawer') and .//input[contains(@class,'ssrc__radio')]) or .//div[contains(@id,'InputBox')]]"
+            "//div[contains(@class,'chatbot_Drawer')] | //div[contains(@class,'drawer') and (.//input[contains(@class,'ssrc__radio')] or .//div[contains(@id,'InputBox')])]"
         )
         active_drawer = next((d for d in drawers if d.is_displayed()), None)
         if not active_drawer:
@@ -332,9 +335,22 @@ def handle_screening_chatbot(driver, config):
             log("Chatbot confirmed application submitted.")
             return True
 
-        # Extract latest question text
-        lines = [ln.strip() for ln in drawer_text.split("\n") if ln.strip() and ln.strip().lower() not in ("save", "submit", "send", "yes", "no")]
-        question_text = lines[-1] if lines else drawer_text
+        # Extract latest bot question (prefer botMsg/question elements, fallback to last non-button line)
+        bot_msgs = active_drawer.find_elements(
+            By.XPATH,
+            ".//div[contains(@class,'botMsg') or contains(@class,'botItem') or contains(@class,'question')]//span | .//div[contains(@class,'botMsg') or contains(@class,'botItem')]"
+        )
+        bot_texts = [m.text.strip() for m in bot_msgs if m.text.strip()]
+        if bot_texts:
+            question_text = bot_texts[-1]
+        else:
+            lines = [ln.strip() for ln in drawer_text.split("\n") if ln.strip() and ln.strip().lower() not in ("save", "submit", "send", "yes", "no") and len(ln.strip()) > 3]
+            question_text = lines[-1] if lines else drawer_text
+
+        if question_text == prev_question and step > 2:
+            log("Chatbot question unchanged after submit; exiting chatbot loop.")
+            break
+        prev_question = question_text
         log(f"Chatbot Q{step}: '{question_text[:100]}'")
 
         # 1. Try radio options (ssrc__radio)
@@ -347,20 +363,20 @@ def handle_screening_chatbot(driver, config):
                 log(f"  -> Selected radio: '{lbl}'")
                 time.sleep(0.8)
         else:
-            # 2. Try contenteditable div.textArea or text input
+            # 2. Try contenteditable div.textArea or text input with REAL keystrokes
             ans = pick_answer_for_question(question_text, answers)
             text_boxes = active_drawer.find_elements(
                 By.XPATH,
-                ".//div[@contenteditable='true' and contains(@class,'textArea')] | .//div[contains(@id,'InputBox')] | .//input[@type='text' or @type='number'] | .//textarea"
+                ".//div[contains(@id,'InputBox') and @contenteditable='true'] | .//div[contains(@class,'textArea') and @contenteditable='true'] | .//div[contains(@id,'InputBox')] | .//input[@type='text' or @type='number'] | .//textarea"
             )
             filled = False
             for tb in text_boxes:
                 if tb.is_displayed():
-                    tb.click()
-                    time.sleep(0.3)
                     if tb.tag_name.lower() == "div":
-                        driver.execute_script("arguments[0].innerText = arguments[1]; arguments[0].dispatchEvent(new Event('input', {bubbles:true}));", tb, ans)
+                        ActionChains(driver).move_to_element(tb).click().pause(0.2).send_keys(ans).perform()
                     else:
+                        tb.click()
+                        time.sleep(0.2)
                         tb.clear()
                         tb.send_keys(ans)
                     log(f"  -> Typed answer: '{ans}'")
@@ -377,14 +393,18 @@ def handle_screening_chatbot(driver, config):
         # Click Save / Submit / Send inside drawer
         clicked_save = False
         for save_sel in [
-            ".//div[contains(@class,'sendMsg')]",
+            ".//div[contains(@class,'sendMsg') and not(contains(@class,'container'))]",
+            ".//div[contains(@class,'sendMsgbtn_container')]//div[contains(@class,'sendMsg')]",
             ".//button[contains(.,'Save') or contains(.,'Submit') or contains(.,'Send') or contains(.,'Next')]",
-            "//button[contains(@class,'sendMsg') or normalize-space()='Save' or normalize-space()='Submit']"
+            "//button[normalize-space()='Save' or normalize-space()='Submit']"
         ]:
             try:
                 for btn in active_drawer.find_elements(By.XPATH, save_sel):
                     if btn.is_displayed():
-                        driver.execute_script("arguments[0].click();", btn)
+                        try:
+                            btn.click()
+                        except Exception:
+                            driver.execute_script("arguments[0].click();", btn)
                         clicked_save = True
                         break
                 if clicked_save:
@@ -472,8 +492,14 @@ def apply_to_job(driver, job_url, fallback_title, state=None, enable_swap=True, 
         # Handle multi-step screening chatbot / questionnaire if present
         handle_screening_chatbot(driver, config or {})
 
-        # Verify application status
+        # Verify application status / check if daily quota expired
         time.sleep(2)
+        cur_url = driver.current_url.lower()
+        body_low = driver.page_source.lower()
+        if "403009" in cur_url or "daily quota" in body_low or "quota has been expired" in body_low:
+            log("Naukri daily application quota reached (403009). Stopping further applies for today.")
+            return "QUOTA_EXPIRED"
+
         record_applied_job(job_title, company_name, job_url, f"Applied Successfully ({used_resume})")
         log(f"[SUCCESS] Applied successfully to: '{job_title}' at {company_name} (Resume: {used_resume})!")
         return "SUCCESS"
@@ -502,7 +528,11 @@ def run_auto_apply():
     options.add_argument("--disable-gpu")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--start-maximized")
+    if config.get("silent_window", True):
+        options.add_argument("--window-position=-32000,-32000")
+        options.add_argument("--window-size=1280,900")
+    else:
+        options.add_argument("--start-maximized")
 
     if config.get("headless", False):
         options.add_argument("--headless=new")
@@ -534,7 +564,10 @@ def run_auto_apply():
             result = apply_to_job(driver, url, title, state=state, enable_swap=enable_swap, config=config)
             already_applied.add(clean_url)
 
-            if result == "SUCCESS":
+            if result == "QUOTA_EXPIRED":
+                log("Stopping auto-apply loop because Naukri daily quota is full for today.")
+                break
+            elif result == "SUCCESS":
                 applied_count += 1
                 delay = random.uniform(5.0, 8.0)
                 log(f"Progress: {applied_count}/{max_to_apply} applied. Waiting {delay:.1f}s...")

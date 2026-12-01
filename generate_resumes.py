@@ -7,95 +7,140 @@ os.makedirs(RESUMES_DIR, exist_ok=True)
 
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
-COMMON_CSS = """
+PRO_CSS = """
 @page {
     size: A4;
-    margin: 14mm 15mm;
+    margin: 9mm 11mm;
+}
+* {
+    box-sizing: border-box;
 }
 body {
-    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
-    color: #1f2937;
-    font-size: 10pt;
-    line-height: 1.42;
+    font-family: 'Segoe UI', 'Calibri', Arial, sans-serif;
+    color: #1e293b;
+    font-size: 9.1pt;
+    line-height: 1.34;
     margin: 0;
     padding: 0;
 }
-.header {
-    text-align: center;
-    border-bottom: 2px solid #1e40af;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
+.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 12px 16px;
+    border-radius: 5px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
-.header h1 {
+.hero-left h1 {
     margin: 0;
-    font-size: 18pt;
-    letter-spacing: 1px;
-    color: #0f172a;
+    font-size: 17.5pt;
+    letter-spacing: 0.8px;
+    font-weight: 700;
+    color: #ffffff;
 }
-.header .role-tag {
-    font-size: 10.5pt;
+.hero-left .subtitle {
+    font-size: 9.8pt;
+    color: #93c5fd;
     font-weight: 600;
-    color: #1e40af;
-    margin: 2px 0 4px 0;
+    margin-top: 2px;
 }
-.header .contact {
-    font-size: 9.5pt;
-    color: #374151;
+.hero-right {
+    text-align: right;
+    font-size: 8.6pt;
+    line-height: 1.45;
+    color: #e2e8f0;
+}
+.summary-box {
+    background: #f8fafc;
+    border-left: 3.5px solid #1e3a8a;
+    padding: 7px 11px;
+    margin-bottom: 9px;
+    border-radius: 0 4px 4px 0;
+    font-size: 9pt;
+    color: #334155;
 }
 h2 {
-    font-size: 11pt;
-    color: #1e40af;
+    font-size: 9.8pt;
+    color: #0f172a;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
-    border-bottom: 1px solid #cbd5e1;
+    letter-spacing: 0.8px;
+    border-bottom: 1.5px solid #1e3a8a;
     padding-bottom: 2px;
-    margin: 11px 0 6px 0;
+    margin: 8px 0 5px 0;
+    font-weight: 700;
 }
-p {
-    margin: 0 0 6px 0;
-}
-.skills-table {
+.skills-grid {
     width: 100%;
     border-collapse: collapse;
     margin-bottom: 4px;
 }
-.skills-table td {
-    padding: 2px 4px 2px 0;
+.skills-grid td {
+    padding: 2.5px 6px 2.5px 0;
     vertical-align: top;
+    font-size: 8.8pt;
+}
+.skills-grid td.cat {
+    width: 145px;
+    font-weight: 700;
+    color: #1e3a8a;
+}
+.job-block {
+    margin-bottom: 6px;
+}
+.job-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.job-title {
+    font-weight: 700;
     font-size: 9.6pt;
+    color: #0f172a;
 }
-.skills-table td.cat {
-    width: 155px;
-    font-weight: 700;
-    color: #111827;
+.job-date {
+    font-weight: 600;
+    font-size: 8.7pt;
+    color: #1e3a8a;
 }
-.job-header {
+.company-row {
     display: flex;
     justify-content: space-between;
-    font-weight: 700;
-    font-size: 10pt;
-    color: #111827;
-    margin-top: 6px;
-}
-.company-line {
-    display: flex;
-    justify-content: space-between;
-    font-style: italic;
-    font-size: 9.5pt;
-    color: #4b5563;
-    margin-bottom: 3px;
+    font-size: 8.8pt;
+    color: #475569;
+    font-weight: 600;
+    margin-bottom: 2px;
 }
 ul {
-    margin: 3px 0 7px 0;
-    padding-left: 18px;
+    margin: 2px 0 5px 0;
+    padding-left: 16px;
 }
 li {
-    margin-bottom: 3px;
+    margin-bottom: 2.2px;
 }
-.proj-title {
+.proj-grid {
+    margin-top: 2px;
+}
+.proj-item {
+    margin-bottom: 4px;
+}
+.proj-name {
     font-weight: 700;
-    color: #111827;
-    margin-top: 5px;
+    color: #0f172a;
+    font-size: 9pt;
+}
+.proj-tech {
+    font-size: 8.2pt;
+    color: #1e3a8a;
+    font-weight: 600;
+}
+.bottom-row {
+    display: flex;
+    gap: 14px;
+}
+.bottom-col {
+    flex: 1;
 }
 """
 
@@ -103,81 +148,96 @@ FULLSTACK_HTML = f"""<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-<style>{COMMON_CSS}</style>
+<style>{PRO_CSS}</style>
 </head>
 <body>
-<div class="header">
-    <h1>DATTI MANIKANTA</h1>
-    <div class="role-tag">Java Full Stack Developer | Spring Boot, Microservices, Angular &amp; React.js</div>
-    <div class="contact">dattimanikanta22@gmail.com | +91 8555924573 | Visakhapatnam, India</div>
+<div class="hero">
+    <div class="hero-left">
+        <h1>DATTI MANIKANTA</h1>
+        <div class="subtitle">Java Full Stack Developer | Spring Boot, Microservices, Angular &amp; React.js</div>
+    </div>
+    <div class="hero-right">
+        <div>dattimanikanta22@gmail.com</div>
+        <div>+91 8555924573</div>
+        <div>Visakhapatnam, India (Open to Relocate)</div>
+    </div>
 </div>
 
-<h2>Professional Summary</h2>
-<p>
-    Results-driven <strong>Java Full Stack Developer</strong> with nearly <strong>4 years of experience</strong> designing, developing, and deploying scalable enterprise web applications. Proven expertise across backend engineering (<strong>Java, Spring Boot, Spring MVC, Microservices, Hibernate/JPA, RESTful APIs, Kafka, Redis</strong>) and modern frontend development (<strong>Angular, React.js, JavaScript, HTML5, CSS3</strong>). Experienced with relational databases (<strong>Oracle DB, PostgreSQL, MySQL</strong>), containerization (<strong>Docker</strong>), and cloud/CI-CD workflows (<strong>AWS, Git, Maven, JUnit</strong>).
-</p>
+<div class="summary-box">
+    <strong>Java Full Stack Software Engineer</strong> with nearly <strong>4 years of experience</strong> architecting, developing, and scaling enterprise web applications. Deep expertise in backend systems (<strong>Java 8/11/17, Spring Boot, Spring MVC, Spring Security, Hibernate/JPA, Microservices, Kafka, Redis</strong>) paired with modern frontend frameworks (<strong>Angular, React.js, TypeScript, JavaScript</strong>). Proven track record of <strong>30% performance optimization</strong>, high-throughput <strong>Oracle/PostgreSQL/MySQL</strong> tuning, and containerized deployments (<strong>Docker, AWS, CI/CD</strong>).
+</div>
 
-<h2>Technical Skills</h2>
-<table class="skills-table">
-    <tr><td class="cat">Backend &amp; Frameworks:</td><td>Java (8/11/17), Spring Boot, Spring MVC, Spring Security, Hibernate / JPA, Microservices, RESTful APIs, Servlets, JDBC</td></tr>
-    <tr><td class="cat">Frontend Technologies:</td><td>Angular, React.js, JavaScript, TypeScript, HTML5, CSS3, JSP</td></tr>
+<h2>Core Technical Skills</h2>
+<table class="skills-grid">
+    <tr><td class="cat">Backend &amp; Architecture:</td><td>Java (8/11/17), Spring Boot, Spring MVC, Spring Security, Hibernate / JPA, Microservices, RESTful APIs, Servlets, JDBC</td></tr>
+    <tr><td class="cat">Frontend Engineering:</td><td>Angular, React.js, JavaScript (ES6+), TypeScript, HTML5, CSS3, JSP</td></tr>
     <tr><td class="cat">Messaging &amp; Caching:</td><td>Apache Kafka, Redis</td></tr>
     <tr><td class="cat">Databases:</td><td>Oracle DB (SQL, PL/SQL), PostgreSQL, MySQL</td></tr>
-    <tr><td class="cat">DevOps, Cloud &amp; Tools:</td><td>Docker, AWS, CI/CD, Git, GitHub, Maven, JUnit, Apache Tomcat, Linux, IntelliJ IDEA</td></tr>
+    <tr><td class="cat">Cloud, DevOps &amp; QA:</td><td>Docker, AWS, CI/CD, Git, GitHub, Maven, JUnit, Apache Tomcat, Linux, IntelliJ IDEA</td></tr>
 </table>
 
 <h2>Professional Experience</h2>
 
-<div class="job-header">
-    <span>Software Engineer (Java Full Stack)</span>
-    <span>July 2025 – Present</span>
+<div class="job-block">
+    <div class="job-top">
+        <span class="job-title">Software Engineer — Java Full Stack</span>
+        <span class="job-date">July 2025 – Present</span>
+    </div>
+    <div class="company-row">
+        <span>Fluentgrid Ltd.</span>
+        <span>Visakhapatnam, India</span>
+    </div>
+    <ul>
+        <li>Spearhead full-stack development of the <strong>Monitoring and Tracking System (MATS)</strong> serving multiple power distribution (DISCOM) regions with real-time compliance tracking.</li>
+        <li>Design and deliver end-to-end <strong>Spring Boot Microservices</strong> and responsive UI workflows for Provisional &amp; Final Assessment Order (PAO/FAO) processing.</li>
+        <li>Optimize complex <strong>Oracle DB SQL/PL-SQL</strong> queries and caching layers, significantly reducing report latency across high-volume enterprise datasets.</li>
+        <li>Implement role-based access control, hierarchical regional reporting, and automated <strong>JUnit</strong> test coverage while resolving critical production incidents.</li>
+    </ul>
 </div>
-<div class="company-line">
-    <span>Fluentgrid Ltd.</span>
-    <span>Visakhapatnam, India</span>
-</div>
-<ul>
-    <li>Drive full-stack development on the Monitoring and Tracking System (MATS) for the power distribution sector across multiple DISCOM regions.</li>
-    <li>Design and implement end-to-end workflows and responsive UI modules for Provisional and Final Assessment Order (PAO/FAO) processing.</li>
-    <li>Architect scalable backend services using <strong>Spring Boot, Microservices, Hibernate/JPA, and RESTful APIs</strong> integrated with modern frontend views.</li>
-    <li>Optimize complex <strong>Oracle DB</strong> SQL/PL-SQL queries and caching strategies to ensure high-performance data processing and low-latency reporting.</li>
-    <li>Resolve production issues through root-cause debugging, performance tuning, and automated unit testing (<strong>JUnit</strong>) to maintain high system reliability.</li>
-</ul>
 
-<div class="job-header">
-    <span>Java Full Stack Developer</span>
-    <span>Jan 2023 – June 2025</span>
+<div class="job-block">
+    <div class="job-top">
+        <span class="job-title">Java Full Stack Developer</span>
+        <span class="job-date">Jan 2023 – June 2025</span>
+    </div>
+    <div class="company-row">
+        <span>AtriBiz Solutions LLP</span>
+        <span>Visakhapatnam, India</span>
+    </div>
+    <ul>
+        <li>Engineered and scaled enterprise web applications using <strong>Java, Spring Boot, Spring MVC, Spring Security, and Hibernate/JPA</strong>.</li>
+        <li>Built modular, responsive user interfaces with <strong>Angular, React.js, JavaScript, HTML5, and CSS3</strong> integrated with secure <strong>RESTful APIs</strong>.</li>
+        <li>Boosted overall application performance by <strong>30%</strong> through targeted backend refactoring, API response tuning, and <strong>MySQL / PostgreSQL</strong> query optimization.</li>
+        <li>Delivered real-time analytics dashboards and event-driven cross-system integrations in an Agile delivery environment.</li>
+    </ul>
 </div>
-<div class="company-line">
-    <span>AtriBiz Solutions LLP</span>
-    <span>Visakhapatnam, India</span>
+
+<h2>Key Enterprise Projects</h2>
+<div class="proj-grid">
+    <div class="proj-item">
+        <span class="proj-name">MATS Module (APEPDCL Power Compliance Platform)</span> <span class="proj-tech">[Java, Spring Boot, Microservices, Oracle PL/SQL, Angular]</span>
+        <ul>
+            <li>Built automated assessment workflows, payment tracking, and multi-tier DISCOM hierarchical dashboards improving operational turnaround.</li>
+        </ul>
+    </div>
+    <div class="proj-item">
+        <span class="proj-name">Remote DICOM Image Processing System</span> <span class="proj-tech">[Java, Spring Boot, REST APIs, React.js]</span>
+        <ul>
+            <li>Developed a secure browser-based medical imaging platform enabling remote DICOM viewing and eliminating local desktop viewer dependencies.</li>
+        </ul>
+    </div>
+    <div class="proj-item">
+        <span class="proj-name">Enterprise Office Management System</span> <span class="proj-tech">[Spring MVC, Hibernate, MySQL, JavaScript]</span>
+        <ul>
+            <li>Engineered internal task-tracking, resource allocation, and interactive reporting dashboards for cross-team visibility.</li>
+        </ul>
+    </div>
 </div>
-<ul>
-    <li>Developed and maintained enterprise web applications leveraging <strong>Spring Boot, Spring MVC, Spring Security, and Hibernate</strong>.</li>
-    <li>Built responsive, component-driven user interfaces using <strong>Angular, React.js, HTML5, CSS3, and JavaScript</strong>.</li>
-    <li>Architected secure <strong>RESTful APIs</strong> and event-driven integrations for seamless cross-system communication.</li>
-    <li>Boosted application performance by <strong>30%</strong> through targeted backend logic optimization and SQL query tuning.</li>
-    <li>Engineered real-time analytics dashboards and managed <strong>MySQL / PostgreSQL</strong> schemas for reliable data storage and retrieval.</li>
-</ul>
 
-<h2>Key Projects</h2>
-<div class="proj-title">MATS Module (APEPDCL Project)</div>
+<h2>Awards &amp; Certifications</h2>
 <ul>
-    <li>Developed a real-time monitoring and compliance tracking web platform for electricity assessment, case handling, and payment workflows with hierarchical DISCOM reporting.</li>
-</ul>
-<div class="proj-title">Image Processing System</div>
-<ul>
-    <li>Built a secure web-based platform for remote viewing of DICOM medical images, eliminating dependency on desktop viewers and improving accessibility.</li>
-</ul>
-<div class="proj-title">Office Management System</div>
-<ul>
-    <li>Engineered an internal task-tracking and resource management platform featuring interactive data visualization dashboards.</li>
-</ul>
-
-<h2>Certifications &amp; Awards</h2>
-<ul>
-    <li><strong>Best Employee Award:</strong> AtriBiz Solutions LLP (2024) – Recognized for outstanding engineering performance and timely delivery.</li>
-    <li><strong>Certification:</strong> Java Programming, Naresh IT (2022).</li>
+    <li><strong>Best Employee Award (2024)</strong> — AtriBiz Solutions LLP, recognized for outstanding engineering quality and timely project delivery.</li>
+    <li><strong>Java Programming Certification (2022)</strong> — Naresh i Technologies.</li>
 </ul>
 </body>
 </html>
@@ -187,80 +247,96 @@ BACKEND_HTML = f"""<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-<style>{COMMON_CSS}</style>
+<style>{PRO_CSS}</style>
 </head>
 <body>
-<div class="header">
-    <h1>DATTI MANIKANTA</h1>
-    <div class="role-tag">Java Backend Developer | Spring Boot, Microservices, Kafka &amp; Distributed Systems</div>
-    <div class="contact">dattimanikanta22@gmail.com | +91 8555924573 | Visakhapatnam, India</div>
+<div class="hero">
+    <div class="hero-left">
+        <h1>DATTI MANIKANTA</h1>
+        <div class="subtitle">Java Backend Developer | Spring Boot, Microservices, Kafka &amp; Distributed Systems</div>
+    </div>
+    <div class="hero-right">
+        <div>dattimanikanta22@gmail.com</div>
+        <div>+91 8555924573</div>
+        <div>Visakhapatnam, India (Open to Relocate)</div>
+    </div>
 </div>
 
-<h2>Professional Summary</h2>
-<p>
-    Backend-focused <strong>Java Software Engineer</strong> with nearly <strong>4 years of experience</strong> architecting, optimizing, and scaling enterprise backend services using <strong>Java, Spring Boot, Spring MVC, Spring Security, Hibernate/JPA, and Microservices</strong>. Skilled in designing high-throughput <strong>RESTful APIs</strong>, asynchronous messaging (<strong>Kafka</strong>), caching (<strong>Redis</strong>), database performance tuning (<strong>Oracle DB, PostgreSQL, MySQL</strong>), and containerized deployments (<strong>Docker, AWS, CI/CD</strong>).
-</p>
+<div class="summary-box">
+    Backend-focused <strong>Java Software Engineer</strong> with nearly <strong>4 years of experience</strong> architecting, optimizing, and scaling high-availability enterprise services using <strong>Java 8/11/17, Spring Boot, Spring MVC, Spring Security, Hibernate/JPA, and Microservices</strong>. Specialized in designing resilient <strong>RESTful APIs</strong>, asynchronous event pipelines (<strong>Apache Kafka</strong>), distributed caching (<strong>Redis</strong>), database performance tuning (<strong>Oracle DB, PostgreSQL, MySQL</strong>), and containerized deployments (<strong>Docker, AWS, CI/CD</strong>).
+</div>
 
-<h2>Technical Skills</h2>
-<table class="skills-table">
-    <tr><td class="cat">Core &amp; Frameworks:</td><td>Java (8/11/17), Spring Boot, Spring MVC, Spring Security, Hibernate / JPA, Microservices, RESTful APIs, Servlets, JDBC</td></tr>
+<h2>Core Technical Skills</h2>
+<table class="skills-grid">
+    <tr><td class="cat">Backend &amp; Frameworks:</td><td>Java (8/11/17), Spring Boot, Spring MVC, Spring Security, Hibernate / JPA, Microservices, RESTful APIs, Servlets, JDBC</td></tr>
     <tr><td class="cat">Messaging &amp; Caching:</td><td>Apache Kafka, Redis</td></tr>
     <tr><td class="cat">Databases:</td><td>Oracle DB (SQL, PL/SQL), PostgreSQL, MySQL</td></tr>
-    <tr><td class="cat">Testing &amp; DevOps:</td><td>JUnit, Docker, AWS, CI/CD, Git, GitHub, Maven, Apache Tomcat, Linux</td></tr>
+    <tr><td class="cat">DevOps, Cloud &amp; QA:</td><td>JUnit, Docker, AWS, CI/CD, Git, GitHub, Maven, Apache Tomcat, Linux, IntelliJ IDEA</td></tr>
     <tr><td class="cat">Frontend (Working):</td><td>JavaScript, Angular, React.js, HTML5, CSS3, JSP</td></tr>
 </table>
 
 <h2>Professional Experience</h2>
 
-<div class="job-header">
-    <span>Software Engineer (Java Backend)</span>
-    <span>July 2025 – Present</span>
+<div class="job-block">
+    <div class="job-top">
+        <span class="job-title">Software Engineer — Java Backend</span>
+        <span class="job-date">July 2025 – Present</span>
+    </div>
+    <div class="company-row">
+        <span>Fluentgrid Ltd.</span>
+        <span>Visakhapatnam, India</span>
+    </div>
+    <ul>
+        <li>Spearhead backend architecture for the <strong>Monitoring and Tracking System (MATS)</strong> supporting mission-critical power distribution workflows across multiple DISCOMs.</li>
+        <li>Architect and deploy scalable <strong>Spring Boot Microservices</strong> powering Provisional &amp; Final Assessment Order (PAO/FAO) processing and compliance reporting.</li>
+        <li>Optimize complex <strong>Oracle DB SQL/PL-SQL</strong> queries, indexing, and stored procedures to minimize latency on high-volume transactional data.</li>
+        <li>Enforce role-based security, transactional integrity, fault-tolerant API exception handling, and <strong>JUnit</strong> regression suites for high uptime.</li>
+    </ul>
 </div>
-<div class="company-line">
-    <span>Fluentgrid Ltd.</span>
-    <span>Visakhapatnam, India</span>
-</div>
-<ul>
-    <li>Spearhead backend service development on the Monitoring and Tracking System (MATS) for the power distribution sector across multiple DISCOM regions.</li>
-    <li>Architect and deploy scalable <strong>Spring Boot Microservices</strong> supporting end-to-end Provisional and Final Assessment Order (PAO/FAO) processing workflows.</li>
-    <li>Optimize complex <strong>Oracle DB</strong> SQL queries, indexing, and stored procedures to reduce latency on high-volume enterprise datasets.</li>
-    <li>Implement role-based access control, transaction management, and fault-tolerant API error handling to ensure maximum system uptime.</li>
-    <li>Troubleshoot critical production issues through log analysis, debugging, and <strong>JUnit</strong> regression testing.</li>
-</ul>
 
-<div class="job-header">
-    <span>Java Developer</span>
-    <span>Jan 2023 – June 2025</span>
+<div class="job-block">
+    <div class="job-top">
+        <span class="job-title">Java Developer</span>
+        <span class="job-date">Jan 2023 – June 2025</span>
+    </div>
+    <div class="company-row">
+        <span>AtriBiz Solutions LLP</span>
+        <span>Visakhapatnam, India</span>
+    </div>
+    <ul>
+        <li>Engineered and maintained enterprise backend platforms using <strong>Java, Spring Boot, Spring MVC, Spring Security, and Hibernate/JPA</strong>.</li>
+        <li>Boosted overall application throughput by <strong>30%</strong> through targeted service-layer refactoring, connection pooling, and SQL query optimization.</li>
+        <li>Designed secure <strong>RESTful APIs</strong> enabling reliable data exchange between internal microservices and external enterprise systems.</li>
+        <li>Managed <strong>MySQL and PostgreSQL</strong> schemas, ensuring ACID compliance, data integrity, and fast retrieval for real-time analytics.</li>
+    </ul>
 </div>
-<div class="company-line">
-    <span>AtriBiz Solutions LLP</span>
-    <span>Visakhapatnam, India</span>
+
+<h2>Key Enterprise Projects</h2>
+<div class="proj-grid">
+    <div class="proj-item">
+        <span class="proj-name">MATS Module (APEPDCL Power Compliance Platform)</span> <span class="proj-tech">[Java, Spring Boot, Microservices, Oracle PL/SQL]</span>
+        <ul>
+            <li>Architected backend workflows for electricity compliance tracking, automated assessment generation, and hierarchical DISCOM reporting.</li>
+        </ul>
+    </div>
+    <div class="proj-item">
+        <span class="proj-name">Remote DICOM Image Processing Service</span> <span class="proj-tech">[Java, Spring Boot, REST APIs, Security]</span>
+        <ul>
+            <li>Built a secure backend streaming and access-control service for remote DICOM medical imaging, eliminating desktop viewer dependencies.</li>
+        </ul>
+    </div>
+    <div class="proj-item">
+        <span class="proj-name">Enterprise Office Management System</span> <span class="proj-tech">[Spring MVC, Hibernate, MySQL]</span>
+        <ul>
+            <li>Developed RESTful backend APIs and data aggregation pipelines for internal task tracking, resource allocation, and reporting.</li>
+        </ul>
+    </div>
 </div>
-<ul>
-    <li>Engineered and maintained enterprise backend applications using <strong>Java, Spring Boot, Spring MVC, Spring Security, and Hibernate/JPA</strong>.</li>
-    <li>Boosted overall application performance by <strong>30%</strong> through targeted backend service refactoring and database query optimization.</li>
-    <li>Designed and implemented secure <strong>RESTful APIs</strong> facilitating reliable integration between internal microservices and third-party systems.</li>
-    <li>Managed <strong>MySQL and PostgreSQL</strong> database schemas, ensuring data integrity, ACID compliance, and efficient retrieval for real-time analytics.</li>
-</ul>
 
-<h2>Key Projects</h2>
-<div class="proj-title">MATS Module (APEPDCL Project)</div>
+<h2>Awards &amp; Certifications</h2>
 <ul>
-    <li>Architected automated backend workflows for electricity compliance tracking, assessment order generation, and hierarchical reporting across DISCOMs.</li>
-</ul>
-<div class="proj-title">Image Processing System</div>
-<ul>
-    <li>Built a secure backend service layer for remote DICOM medical image streaming and access control, replacing localized desktop viewers.</li>
-</ul>
-<div class="proj-title">Office Management System</div>
-<ul>
-    <li>Developed backend APIs and reporting pipelines for internal task tracking, resource allocation, and analytics dashboards.</li>
-</ul>
-
-<h2>Certifications &amp; Awards</h2>
-<ul>
-    <li><strong>Best Employee Award:</strong> AtriBiz Solutions LLP (2024) – Recognized for outstanding backend engineering performance and timely delivery.</li>
-    <li><strong>Certification:</strong> Java Programming, Naresh IT (2022).</li>
+    <li><strong>Best Employee Award (2024)</strong> — AtriBiz Solutions LLP, recognized for outstanding backend engineering quality and timely delivery.</li>
+    <li><strong>Java Programming Certification (2022)</strong> — Naresh i Technologies.</li>
 </ul>
 </body>
 </html>

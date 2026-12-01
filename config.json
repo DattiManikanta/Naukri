@@ -4,7 +4,8 @@
   "active_hours_start": 9,
   "active_hours_end": 21,
   "headless": false,
-  "max_jobs_per_run": 15,
+  "silent_window": true,
+  "max_jobs_per_run": 8,
   "job_search_keywords": [
     "Java Full Stack Developer",
     "Java Developer",

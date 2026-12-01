@@ -321,7 +321,11 @@ def update_naukri_profile_full():
     options.add_argument("--disable-gpu")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--start-maximized")
+    if config.get("silent_window", True):
+        options.add_argument("--window-position=-32000,-32000")
+        options.add_argument("--window-size=1280,900")
+    else:
+        options.add_argument("--start-maximized")
 
     if config.get("headless", False):
         options.add_argument("--headless=new")
