@@ -10,7 +10,7 @@ CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 PRO_CSS = """
 @page {
     size: A4;
-    margin: 9mm 11mm;
+    margin: 8mm 10.5mm;
 }
 * {
     box-sizing: border-box;
@@ -18,76 +18,76 @@ PRO_CSS = """
 body {
     font-family: 'Segoe UI', 'Calibri', Arial, sans-serif;
     color: #1e293b;
-    font-size: 9.1pt;
-    line-height: 1.34;
+    font-size: 8.8pt;
+    line-height: 1.3;
     margin: 0;
     padding: 0;
 }
 .hero {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #ffffff;
-    padding: 12px 16px;
+    padding: 10px 15px;
     border-radius: 5px;
-    margin-bottom: 9px;
+    margin-bottom: 7px;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 .hero-left h1 {
     margin: 0;
-    font-size: 17.5pt;
+    font-size: 16.5pt;
     letter-spacing: 0.8px;
     font-weight: 700;
     color: #ffffff;
 }
 .hero-left .subtitle {
-    font-size: 9.8pt;
+    font-size: 9.4pt;
     color: #93c5fd;
     font-weight: 600;
     margin-top: 2px;
 }
 .hero-right {
     text-align: right;
-    font-size: 8.6pt;
-    line-height: 1.45;
+    font-size: 8.4pt;
+    line-height: 1.4;
     color: #e2e8f0;
 }
 .summary-box {
     background: #f8fafc;
     border-left: 3.5px solid #1e3a8a;
-    padding: 7px 11px;
-    margin-bottom: 9px;
+    padding: 6px 10px;
+    margin-bottom: 7px;
     border-radius: 0 4px 4px 0;
-    font-size: 9pt;
+    font-size: 8.7pt;
     color: #334155;
 }
 h2 {
-    font-size: 9.8pt;
+    font-size: 9.4pt;
     color: #0f172a;
     text-transform: uppercase;
     letter-spacing: 0.8px;
     border-bottom: 1.5px solid #1e3a8a;
     padding-bottom: 2px;
-    margin: 8px 0 5px 0;
+    margin: 6px 0 4px 0;
     font-weight: 700;
 }
 .skills-grid {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
 }
 .skills-grid td {
-    padding: 2.5px 6px 2.5px 0;
+    padding: 2px 6px 2px 0;
     vertical-align: top;
-    font-size: 8.8pt;
+    font-size: 8.5pt;
 }
 .skills-grid td.cat {
-    width: 145px;
+    width: 140px;
     font-weight: 700;
     color: #1e3a8a;
 }
 .job-block {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 .job-top {
     display: flex;
@@ -96,42 +96,42 @@ h2 {
 }
 .job-title {
     font-weight: 700;
-    font-size: 9.6pt;
+    font-size: 9.3pt;
     color: #0f172a;
 }
 .job-date {
     font-weight: 600;
-    font-size: 8.7pt;
+    font-size: 8.5pt;
     color: #1e3a8a;
 }
 .company-row {
     display: flex;
     justify-content: space-between;
-    font-size: 8.8pt;
+    font-size: 8.5pt;
     color: #475569;
     font-weight: 600;
     margin-bottom: 2px;
 }
 ul {
-    margin: 2px 0 5px 0;
-    padding-left: 16px;
+    margin: 2px 0 4px 0;
+    padding-left: 15px;
 }
 li {
-    margin-bottom: 2.2px;
+    margin-bottom: 1.8px;
 }
 .proj-grid {
     margin-top: 2px;
 }
 .proj-item {
-    margin-bottom: 4px;
+    margin-bottom: 3.5px;
 }
 .proj-name {
     font-weight: 700;
     color: #0f172a;
-    font-size: 9pt;
+    font-size: 8.8pt;
 }
 .proj-tech {
-    font-size: 8.2pt;
+    font-size: 8pt;
     color: #1e3a8a;
     font-weight: 600;
 }
@@ -215,6 +215,12 @@ FULLSTACK_HTML = f"""<!DOCTYPE html>
 <h2>Key Enterprise Projects</h2>
 <div class="proj-grid">
     <div class="proj-item">
+        <span class="proj-name">EPCCB (Electric Power Billing &amp; Complaint System – HT Module)</span> <span class="proj-tech">[Oct 2025 – Present | Java, Spring Boot, JSP, Oracle SQL]</span>
+        <ul>
+            <li>Debugged end-to-end HT billing workflows across meter readings, sub-meter configurations, and bill generation; resolved multi-table SQL inconsistencies, validated calculations against business rules, and contributed to migrating legacy JSP modules to Spring Boot with minimal production downtime.</li>
+        </ul>
+    </div>
+    <div class="proj-item">
         <span class="proj-name">MATS Module (APEPDCL Power Compliance Platform)</span> <span class="proj-tech">[Java, Spring Boot, Microservices, Oracle PL/SQL, Angular]</span>
         <ul>
             <li>Built automated assessment workflows, payment tracking, and multi-tier DISCOM hierarchical dashboards improving operational turnaround.</li>
@@ -236,6 +242,7 @@ FULLSTACK_HTML = f"""<!DOCTYPE html>
 
 <h2>Awards &amp; Certifications</h2>
 <ul>
+    <li><strong>Champ Igniter Award (Q1 2026–2027)</strong> — Fluentgrid Ltd., recognized for attaining an outstanding performance level.</li>
     <li><strong>Best Employee Award (2024)</strong> — AtriBiz Solutions LLP, recognized for outstanding engineering quality and timely project delivery.</li>
     <li><strong>Java Programming Certification (2022)</strong> — Naresh i Technologies.</li>
 </ul>
@@ -314,6 +321,12 @@ BACKEND_HTML = f"""<!DOCTYPE html>
 <h2>Key Enterprise Projects</h2>
 <div class="proj-grid">
     <div class="proj-item">
+        <span class="proj-name">EPCCB (Electric Power Billing &amp; Complaint System – HT Module)</span> <span class="proj-tech">[Oct 2025 – Present | Java, Spring Boot, JSP, Oracle SQL]</span>
+        <ul>
+            <li>Debugged end-to-end HT billing workflows across meter readings, sub-meter configurations, and bill generation; resolved multi-table SQL inconsistencies, validated calculations against business rules, and contributed to migrating legacy JSP modules to Spring Boot with minimal production downtime.</li>
+        </ul>
+    </div>
+    <div class="proj-item">
         <span class="proj-name">MATS Module (APEPDCL Power Compliance Platform)</span> <span class="proj-tech">[Java, Spring Boot, Microservices, Oracle PL/SQL]</span>
         <ul>
             <li>Architected backend workflows for electricity compliance tracking, automated assessment generation, and hierarchical DISCOM reporting.</li>
@@ -335,6 +348,7 @@ BACKEND_HTML = f"""<!DOCTYPE html>
 
 <h2>Awards &amp; Certifications</h2>
 <ul>
+    <li><strong>Champ Igniter Award (Q1 2026–2027)</strong> — Fluentgrid Ltd., recognized for attaining an outstanding performance level.</li>
     <li><strong>Best Employee Award (2024)</strong> — AtriBiz Solutions LLP, recognized for outstanding backend engineering quality and timely delivery.</li>
     <li><strong>Java Programming Certification (2022)</strong> — Naresh i Technologies.</li>
 </ul>
