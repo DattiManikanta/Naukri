@@ -50,7 +50,8 @@ def load_config():
         ],
         "experience_years": 4,
         "auto_apply_on_schedule": False,
-        "role_based_resume_swap": True
+        "role_based_resume_swap": True,
+        "excluded_companies": ["fluentgrid", "fluent grid"]
     }
     if os.path.exists(CONFIG_FILE):
         try:
@@ -93,11 +94,23 @@ def record_applied_job(job_title, company, job_url, status):
     except Exception as e:
         log(f"Error saving to applied_jobs.csv: {e}")
 
+def is_excluded_company(text, config):
+    """Return True if text (company name, URL, or title) matches an excluded employer."""
+    if not text:
+        return False
+    normalized = text.lower().replace(" ", "")
+    raw = text.lower()
+    for comp in config.get("excluded_companies", ["fluentgrid", "fluent grid"]):
+        c = comp.strip().lower()
+        if c and (c in raw or c.replace(" ", "") in normalized):
+            return True
+    return False
+
 def collect_job_urls(driver, config, already_applied):
     target_urls = []
     seen = set(already_applied)
 
-    # 1. First collect from Recommended Jobs (Naukri's algorithm matches user profile)
+    # 1. First collect from Recommended Jobs (Naukri's algorithm matches user profile) 
     try:
         log("Checking Naukri Recommended Jobs for suitable roles...")
         try:
@@ -114,6 +127,10 @@ def collect_job_urls(driver, config, already_applied):
                     clean_url = href.split("?")[0]
                     if clean_url not in seen:
                         title = a.text.strip() or "Recommended Job"
+                        if is_excluded_company(href, config) or is_excluded_company(title, config):
+                            log(f"Skipping excluded company URL in recommendations: {href}")
+                            seen.add(clean_url)
+                            continue
                         target_urls.append((title, href))
                         seen.add(clean_url)
             except Exception:
@@ -151,7 +168,12 @@ def collect_job_urls(driver, config, already_applied):
                         if "job-listings" in href and a.text.strip():
                             clean_url = href.split("?")[0]
                             if clean_url not in seen:
-                                target_urls.append((a.text.strip(), href))
+                                title_txt = a.text.strip()
+                                if is_excluded_company(href, config) or is_excluded_company(title_txt, config):
+                                    log(f"Skipping excluded company URL in search: {href}")
+                                    seen.add(clean_url)
+                                    continue
+                                target_urls.append((title_txt, href))
                                 seen.add(clean_url)
                                 count_kw += 1
                     except Exception:
@@ -439,6 +461,11 @@ def apply_to_job(driver, job_url, fallback_title, state=None, enable_swap=True, 
                 company_name = comp_el.text.strip()
         except Exception:
             pass
+
+        if is_excluded_company(company_name, config or {}) or is_excluded_company(job_url, config or {}) or is_excluded_company(job_title, config or {}):
+            log(f"Skipping excluded company '{company_name}' for '{job_title}'.")
+            record_applied_job(job_title, company_name, job_url, "Excluded Company (Skipped)")
+            return "EXCLUDED"
 
         # Look for Apply button
         apply_btn = find_apply_button(driver)

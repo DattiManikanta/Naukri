@@ -14,6 +14,10 @@
   "experience_years": 4,
   "auto_apply_on_schedule": true,
   "role_based_resume_swap": true,
+  "excluded_companies": [
+    "fluentgrid",
+    "fluent grid"
+  ],
   "candidate_answers": {
     "total_experience_years": "4",
     "relevant_experience_years": "4",
