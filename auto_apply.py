@@ -106,6 +106,16 @@ def is_excluded_company(text, config):
             return True
     return False
 
+def is_relevant_job_title(title):
+    """Filter out unrelated tech stacks from Recommended Jobs."""
+    t = (title or "").lower()
+    if any(k in t for k in ("java", "spring", "microservices")):
+        return True
+    unrelated = ("python", "php", ".net", "dotnet", "rpa ", "trainer", "data engineering", "salesforce", "sap ", "android", "ios ", "ruby", "golang", "c++")
+    if any(u in t for u in unrelated):
+        return False
+    return True
+
 def collect_job_urls(driver, config, already_applied):
     target_urls = []
     seen = set(already_applied)
@@ -129,6 +139,9 @@ def collect_job_urls(driver, config, already_applied):
                         title = a.text.strip() or "Recommended Job"
                         if is_excluded_company(href, config) or is_excluded_company(title, config):
                             log(f"Skipping excluded company URL in recommendations: {href}")
+                            seen.add(clean_url)
+                            continue
+                        if not is_relevant_job_title(title):
                             seen.add(clean_url)
                             continue
                         target_urls.append((title, href))

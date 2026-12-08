@@ -101,19 +101,12 @@ def update_resume_headline(driver, wait):
     driver.execute_script("arguments[0].click();", edit_button)
     log("Opened headline modal.")
 
-    textarea = None
-    textarea_selectors = [
-        (By.ID, "FIELD_GPT_TEXTAREA_EDIT"),
-        (By.CSS_SELECTOR, "textarea.textAreaField__control"),
-        (By.ID, "resumeHeadlineTxt")
-    ]
-    for by_type, selector in textarea_selectors:
-        try:
-            textarea = wait.until(EC.visibility_of_element_located((by_type, selector)))
-            if textarea:
-                break
-        except Exception:
-            continue
+    try:
+        textarea = wait.until(EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, "#FIELD_GPT_TEXTAREA_EDIT, textarea.textAreaField__control, #resumeHeadlineTxt")
+        ))
+    except Exception:
+        textarea = None
 
     if not textarea:
         log("WARNING: Headline textarea modal did not open. Skipping headline step.")
@@ -170,8 +163,16 @@ def rotate_key_skills(driver, wait):
     """Step 2: Add and remove rotational skills to refresh profile search ranking."""
     log("--- Step 2: Rotating Key Skills (Add & Remove) ---")
     try:
-        edit_skills = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[@aria-label='Edit Key skills']")))
-        driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", edit_skills)
+        try:
+            quick_link = driver.find_element(By.XPATH, "//span[normalize-space()='Key skills']")
+            driver.execute_script("arguments[0].click();", quick_link)
+            time.sleep(1.5)
+        except Exception:
+            driver.execute_script("window.scrollBy(0, 450);")
+            time.sleep(1.5)
+
+        edit_skills = wait.until(EC.presence_of_element_located((By.XPATH, "//span[@aria-label='Edit Key skills']")))
+        driver.execute_script("arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});", edit_skills)
         time.sleep(1)
         driver.execute_script("arguments[0].click();", edit_skills)
         time.sleep(3)
@@ -195,12 +196,16 @@ def rotate_key_skills(driver, wait):
         else:
             to_add = ROTATION_SKILLS[0]
 
-        # Remove previous rotation skill to free up characters
+        # Remove previous rotation skill to free up characters (case-insensitive match)
         if to_remove:
             log(f"Removing rotational skill: '{to_remove}'...")
-            remove_btn = driver.find_element(By.XPATH, f"//i[@aria-label='Remove {to_remove}' or contains(@aria-label, '{to_remove}')]")
-            driver.execute_script("arguments[0].click();", remove_btn)
-            time.sleep(2)
+            remove_btn = next(
+                (r for r in removables if r.get_attribute("aria-label").replace("Remove ", "").strip().lower() == to_remove.lower()),
+                None
+            )
+            if remove_btn:
+                driver.execute_script("arguments[0].click();", remove_btn)
+                time.sleep(2)
 
         # Add new rotation skill
         if to_add:
@@ -250,8 +255,8 @@ def rotate_expected_salary(driver, wait):
         except Exception:
             pass
 
-        edit_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[@aria-label='Edit Career profile']")))
-        driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", edit_btn)
+        edit_btn = wait.until(EC.presence_of_element_located((By.XPATH, "//span[@aria-label='Edit Career profile']")))
+        driver.execute_script("arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});", edit_btn)
         time.sleep(1)
         driver.execute_script("arguments[0].click();", edit_btn)
         time.sleep(3)
@@ -288,7 +293,7 @@ def rotate_expected_salary(driver, wait):
         except Exception:
             pass
 
-        save_btn = wait.until(EC.element_to_be_clickable(
+        save_btn = wait.until(EC.presence_of_element_located(
             (By.XPATH, "//div[contains(@class,'formPage_sections')]//button[@aria-label='Save'] | //button[@aria-label='Save']")
         ))
         driver.execute_script("arguments[0].click();", save_btn)
@@ -352,8 +357,16 @@ def update_naukri_profile_full():
         # Step 1: Headline
         update_resume_headline(driver, wait)
 
+        # Reload profile cleanly before Step 2
+        driver.get("https://www.naukri.com/mnjuser/profile")
+        time.sleep(4)
+
         # Step 2: Skills Rotation
         rotate_key_skills(driver, wait)
+
+        # Reload profile cleanly before Step 3
+        driver.get("https://www.naukri.com/mnjuser/profile")
+        time.sleep(4)
 
         # Step 3: Salary Rotation
         rotate_expected_salary(driver, wait)
@@ -362,6 +375,11 @@ def update_naukri_profile_full():
         log("Closing profile edit session...")
         driver.quit()
         driver = None
+        lock_file = os.path.join(PROFILE_DIR, "lockfile")
+        for _ in range(15):
+            if not os.path.exists(lock_file):
+                break
+            time.sleep(1)
         time.sleep(2)
 
         log("=" * 65)
