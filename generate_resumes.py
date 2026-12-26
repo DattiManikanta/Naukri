@@ -368,14 +368,96 @@ def html_to_pdf(html_content, pdf_path):
         f"--print-to-pdf={pdf_path}",
         f"file:///{html_path.replace(os.sep, '/')}"
     ]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    kwargs = {"check": True, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        kwargs["creationflags"] = 0x08000000
+    subprocess.run(cmd, **kwargs)
     if os.path.exists(html_path):
         os.remove(html_path)
 
+ROLE_PROFILES = {
+    "angular_fullstack": {
+        "filename": "Manikanta_Datti_Java_Angular_Resume.pdf",
+        "template": "fullstack",
+        "subtitle": "Java Angular Full Stack Developer | Spring Boot, Microservices &amp; TypeScript",
+        "frontend": "Angular, TypeScript, JavaScript (ES6+), React.js, HTML5, CSS3, JSP"
+    },
+    "react_fullstack": {
+        "filename": "Manikanta_Datti_Java_React_Resume.pdf",
+        "template": "fullstack",
+        "subtitle": "Java React Full Stack Developer | Spring Boot, Microservices &amp; React.js",
+        "frontend": "React.js, JavaScript (ES6+), TypeScript, Angular, HTML5, CSS3, JSP"
+    },
+    "fullstack": {
+        "filename": "Manikanta_Datti_Java_FullStack_Resume.pdf",
+        "template": "fullstack",
+        "subtitle": "Java Full Stack Developer | Spring Boot, Microservices, Angular &amp; React.js",
+        "frontend": "Angular, React.js, JavaScript (ES6+), TypeScript, HTML5, CSS3, JSP"
+    },
+    "backend": {
+        "filename": "Manikanta_Datti_Java_Backend_Resume.pdf",
+        "template": "backend",
+        "subtitle": "Java Backend Developer | Spring Boot, Microservices, Kafka &amp; Distributed Systems",
+        "frontend": "JavaScript, Angular, React.js, HTML5, CSS3, JSP"
+    },
+    "sde": {
+        "filename": "Manikanta_Datti_Software_Engineer_Resume.pdf",
+        "template": "backend",
+        "subtitle": "Software Engineer | Java, Spring Boot, Microservices, REST APIs &amp; Cloud",
+        "frontend": "Angular, React.js, JavaScript, HTML5, CSS3, JSP"
+    }
+}
+
+def classify_role_key(job_title):
+    t = (job_title or "").lower()
+    if "angular" in t:
+        return "angular_fullstack"
+    if "react" in t:
+        return "react_fullstack"
+    if any(k in t for k in ("full stack", "fullstack", "full-stack", "fsd")):
+        return "fullstack"
+    if any(k in t for k in ("software engineer", "software developer", "sde")) and "java" not in t and "spring" not in t and "backend" not in t:
+        return "sde"
+    return "backend"
+
+def generate_role_tailored_resume(job_title):
+    """Return (role_key, pdf_path) tailored to the exact job title, generating PDF if needed."""
+    role_key = classify_role_key(job_title)
+    cfg = ROLE_PROFILES[role_key]
+    pdf_path = os.path.join(RESUMES_DIR, cfg["filename"])
+    if not os.path.exists(pdf_path):
+        base_html = FULLSTACK_HTML if cfg["template"] == "fullstack" else BACKEND_HTML
+        if cfg["template"] == "fullstack":
+            html = base_html.replace(
+                "Java Full Stack Developer | Spring Boot, Microservices, Angular &amp; React.js",
+                cfg["subtitle"]
+            ).replace(
+                "Angular, React.js, JavaScript (ES6+), TypeScript, HTML5, CSS3, JSP",
+                cfg["frontend"]
+            )
+        else:
+            html = base_html.replace(
+                "Java Backend Developer | Spring Boot, Microservices, Kafka &amp; Distributed Systems",
+                cfg["subtitle"]
+            ).replace(
+                "JavaScript, Angular, React.js, HTML5, CSS3, JSP",
+                cfg["frontend"]
+            )
+        html_to_pdf(html, pdf_path)
+    return role_key, pdf_path
+
 if __name__ == "__main__":
-    fs_pdf = os.path.join(RESUMES_DIR, "Manikanta_Datti_Java_FullStack_Resume.pdf")
-    be_pdf = os.path.join(RESUMES_DIR, "Manikanta_Datti_Java_Backend_Resume.pdf")
-    html_to_pdf(FULLSTACK_HTML, fs_pdf)
-    html_to_pdf(BACKEND_HTML, be_pdf)
-    print("Generated:", fs_pdf, os.path.getsize(fs_pdf))
-    print("Generated:", be_pdf, os.path.getsize(be_pdf))
+    for key in ROLE_PROFILES:
+        cfg = ROLE_PROFILES[key]
+        p = os.path.join(RESUMES_DIR, cfg["filename"])
+        if os.path.exists(p):
+            os.remove(p)
+    for title in [
+        "Java Angular Developer",
+        "Java React Fullstack Developer",
+        "Java Full Stack Developer",
+        "Java Backend Developer",
+        "Software Engineer"
+    ]:
+        rk, path = generate_role_tailored_resume(title)
+        print(f"Generated [{rk}]: {path} ({os.path.getsize(path)} bytes)")

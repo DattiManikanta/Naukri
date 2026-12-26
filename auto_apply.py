@@ -206,12 +206,16 @@ def collect_job_urls(driver, config, already_applied):
     return target_urls
 
 def choose_resume_for_role(job_title):
-    """Select the best matching resume key ('fullstack' or 'backend') for a job title."""
-    t = (job_title or "").lower()
-    fullstack_hints = ("full stack", "fullstack", "full-stack", "angular", "react", "frontend", "front-end", "ui ")
-    if any(h in t for h in fullstack_hints):
-        return "fullstack", ROLE_RESUMES["fullstack"]
-    return "backend", ROLE_RESUMES["backend"]
+    """Select (and generate if needed) the exact role-tailored resume PDF for a job title."""
+    try:
+        from generate_resumes import generate_role_tailored_resume
+        return generate_role_tailored_resume(job_title)
+    except Exception:
+        t = (job_title or "").lower()
+        fullstack_hints = ("full stack", "fullstack", "full-stack", "angular", "react", "frontend", "front-end", "ui ")
+        if any(h in t for h in fullstack_hints):
+            return "fullstack", ROLE_RESUMES["fullstack"]
+        return "backend", ROLE_RESUMES["backend"]
 
 def detect_current_resume_type(driver):
     """Inspect Naukri profile to see which role resume is currently uploaded."""
@@ -220,9 +224,18 @@ def detect_current_resume_type(driver):
         time.sleep(4)
         attach_divs = driver.find_elements(By.XPATH, "//div[contains(@class,'attachCV') or contains(@id,'attachCV')]")
         text = " ".join(d.text for d in attach_divs)
+        if "Java_Angular_Resume" in text:
+            log("Active Naukri resume detected: Angular Full Stack Resume")
+            return "angular_fullstack"
+        if "Java_React_Resume" in text:
+            log("Active Naukri resume detected: React Full Stack Resume")
+            return "react_fullstack"
         if "Java_FullStack_Resume" in text:
             log("Active Naukri resume detected: Full Stack Resume")
             return "fullstack"
+        if "Software_Engineer_Resume" in text:
+            log("Active Naukri resume detected: Software Engineer Resume")
+            return "sde"
         if "Java_Backend_Resume" in text:
             log("Active Naukri resume detected: Backend Resume")
             return "backend"
