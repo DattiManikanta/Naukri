@@ -23,7 +23,7 @@ def log(message):
     except Exception:
         pass
 
-def update_expected_salary(target_lpa_str="12,00,000", target_numeric="1200000"):
+def update_expected_salary(target_lpa_str="8,50,000", target_numeric="850000"):
     if not os.path.exists(PROFILE_DIR):
         log("ERROR: chrome_profile directory not found. Please log in first!")
         return False
@@ -105,7 +105,7 @@ def update_expected_salary(target_lpa_str="12,00,000", target_numeric="1200000")
         time.sleep(5)
 
         log("=" * 60)
-        log(f"SUCCESS: Expected salary successfully updated to {target_lpa_str} (12 Lakhs) on Naukri!")
+        log(f"SUCCESS: Expected salary successfully updated to {target_lpa_str} (8.5 Lakhs) on Naukri!")
         log("=" * 60)
         return True
 

@@ -164,7 +164,7 @@ FULLSTACK_HTML = f"""<!DOCTYPE html>
 </div>
 
 <div class="summary-box">
-    <strong>Java Full Stack Software Engineer</strong> with nearly <strong>4 years of experience</strong> architecting, developing, and scaling enterprise web applications. Deep expertise in backend systems (<strong>Java 8/11/17, Spring Boot, Spring MVC, Spring Security, Hibernate/JPA, Microservices, Kafka, Redis</strong>) paired with modern frontend frameworks (<strong>Angular, React.js, TypeScript, JavaScript</strong>). Proven track record of <strong>30% performance optimization</strong>, high-throughput <strong>Oracle/PostgreSQL/MySQL</strong> tuning, and containerized deployments (<strong>Docker, AWS, CI/CD</strong>).
+    <strong>Java Full Stack Software Engineer</strong> with <strong>4 years of experience</strong> architecting, developing, and scaling enterprise web applications. Deep expertise in backend systems (<strong>Java 8/11/17, Spring Boot, Spring MVC, Spring Security, Hibernate/JPA, Microservices, Kafka, Redis</strong>) paired with modern frontend frameworks (<strong>Angular, React.js, TypeScript, JavaScript</strong>). Proven track record of <strong>30% performance optimization</strong>, high-throughput <strong>Oracle/PostgreSQL/MySQL</strong> tuning, and containerized deployments (<strong>Docker, AWS, CI/CD</strong>).
 </div>
 
 <h2>Core Technical Skills</h2>
@@ -270,7 +270,7 @@ BACKEND_HTML = f"""<!DOCTYPE html>
 </div>
 
 <div class="summary-box">
-    Backend-focused <strong>Java Software Engineer</strong> with nearly <strong>4 years of experience</strong> architecting, optimizing, and scaling high-availability enterprise services using <strong>Java 8/11/17, Spring Boot, Spring MVC, Spring Security, Hibernate/JPA, and Microservices</strong>. Specialized in designing resilient <strong>RESTful APIs</strong>, asynchronous event pipelines (<strong>Apache Kafka</strong>), distributed caching (<strong>Redis</strong>), database performance tuning (<strong>Oracle DB, PostgreSQL, MySQL</strong>), and containerized deployments (<strong>Docker, AWS, CI/CD</strong>).
+    Backend-focused <strong>Java Software Engineer</strong> with <strong>4 years of experience</strong> architecting, optimizing, and scaling high-availability enterprise services using <strong>Java 8/11/17, Spring Boot, Spring MVC, Spring Security, Hibernate/JPA, and Microservices</strong>. Specialized in designing resilient <strong>RESTful APIs</strong>, asynchronous event pipelines (<strong>Apache Kafka</strong>), distributed caching (<strong>Redis</strong>), database performance tuning (<strong>Oracle DB, PostgreSQL, MySQL</strong>), and containerized deployments (<strong>Docker, AWS, CI/CD</strong>).
 </div>
 
 <h2>Core Technical Skills</h2>

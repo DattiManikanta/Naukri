@@ -107,14 +107,21 @@ def is_excluded_company(text, config):
     return False
 
 def is_relevant_job_title(title):
-    """Filter out unrelated tech stacks from Recommended Jobs."""
+    """Only apply to Java / Spring / Full Stack / Backend / SDE roles; skip unrelated stacks."""
     t = (title or "").lower()
-    if any(k in t for k in ("java", "spring", "microservices")):
-        return True
-    unrelated = ("python", "php", ".net", "dotnet", "rpa ", "trainer", "data engineering", "salesforce", "sap ", "android", "ios ", "ruby", "golang", "c++")
-    if any(u in t for u in unrelated):
+    unrelated = (
+        "python", "php", ".net", "dotnet", "rpa", "trainer", "data engineering",
+        "salesforce", "sap ", "android", "ios ", "ruby", "golang", "c++",
+        "grafana", "mendix", "appian", "one identity", "devops", "support", "qa ", "tester"
+    )
+    if any(u in t for u in unrelated) and not any(k in t for k in ("java", "spring")):
         return False
-    return True
+    relevant = (
+        "java", "spring", "full stack", "fullstack", "full-stack", "microservices",
+        "backend", "back end", "back-end", "software engineer", "software developer",
+        "application developer", "sde", "api developer", "angular", "react"
+    )
+    return any(r in t for r in relevant)
 
 def collect_job_urls(driver, config, already_applied):
     target_urls = []

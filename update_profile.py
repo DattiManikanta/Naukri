@@ -18,11 +18,11 @@ PROFILE_DIR = os.path.join(BASE_DIR, "chrome_profile")
 # High-value rotational skills that fit neatly within character limits
 ROTATION_SKILLS = ["Docker", "Redis", "Hibernate", "CI/CD", "JUnit"]
 
-# Salary tiers to rotate across cycles (centered around 12 LPA)
+# Salary tiers to rotate across cycles (centered around 8-9 LPA for high call conversion)
 SALARY_TIERS = [
-    ("1200000", "₹12,00,000 (12.0 LPA)"),
-    ("1250000", "₹12,50,000 (12.5 LPA)"),
-    ("1300000", "₹13,00,000 (13.0 LPA)")
+    ("800000", "₹8,00,000 (8.0 LPA)"),
+    ("850000", "₹8,50,000 (8.5 LPA)"),
+    ("900000", "₹9,00,000 (9.0 LPA)")
 ]
 
 def log(message):
@@ -266,13 +266,13 @@ def rotate_expected_salary(driver, wait):
         digits = "".join(c for c in current_val if c.isdigit())
         log(f"Current salary digits on profile: '{digits}'")
 
-        # Cycle through 12.0L -> 12.5L -> 13.0L -> 12.0L
-        if digits == "1200000":
-            next_num, next_label = "1250000", "₹12,50,000 (12.5 LPA)"
-        elif digits == "1250000":
-            next_num, next_label = "1300000", "₹13,00,000 (13.0 LPA)"
+        # Cycle through 8.0L -> 8.5L -> 9.0L -> 8.0L
+        if digits == "800000":
+            next_num, next_label = "850000", "₹8,50,000 (8.5 LPA)"
+        elif digits == "850000":
+            next_num, next_label = "900000", "₹9,00,000 (9.0 LPA)"
         else:
-            next_num, next_label = "1200000", "₹12,00,000 (12.0 LPA)"
+            next_num, next_label = "800000", "₹8,00,000 (8.0 LPA)"
 
         log(f"Updating expected salary to: {next_label}...")
         salary_input.click()
