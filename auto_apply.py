@@ -7,6 +7,7 @@ import random
 from datetime import datetime
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
@@ -589,7 +590,10 @@ def run_auto_apply():
 
     try:
         log("Launching Chrome session for Job Application...")
-        driver = webdriver.Chrome(options=options)
+        service = Service()
+        if os.name == "nt":
+            service.creation_flags = 0x08000000
+        driver = webdriver.Chrome(service=service, options=options)
         driver.set_page_load_timeout(30)
 
         enable_swap = config.get("role_based_resume_swap", True)

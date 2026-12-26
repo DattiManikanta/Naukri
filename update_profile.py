@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
@@ -341,7 +342,10 @@ def update_naukri_profile_full():
         log("STARTING SCHEDULED PROFILE UPDATE CYCLE")
         log("=" * 65)
         log("Launching Chrome browser session...")
-        driver = webdriver.Chrome(options=options)
+        service = Service()
+        if os.name == "nt":
+            service.creation_flags = 0x08000000
+        driver = webdriver.Chrome(service=service, options=options)
         wait = WebDriverWait(driver, 25)
 
         log("Navigating to Naukri Profile...")

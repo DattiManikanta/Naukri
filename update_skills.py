@@ -4,6 +4,7 @@ import time
 from datetime import datetime
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
@@ -51,12 +52,16 @@ def update_key_skills():
     options.add_argument("--disable-gpu")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--start-maximized")
+    options.add_argument("--window-position=-32000,-32000")
+    options.add_argument("--window-size=1280,900")
 
     driver = None
     try:
         log("Launching browser session to update Key Skills...")
-        driver = webdriver.Chrome(options=options)
+        service = Service()
+        if os.name == "nt":
+            service.creation_flags = 0x08000000
+        driver = webdriver.Chrome(service=service, options=options)
         wait = WebDriverWait(driver, 20)
 
         log("Navigating to profile...")
